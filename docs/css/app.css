@@ -469,6 +469,7 @@ body[data-vista="nuova"] .barra{display:none}
 .pianta-disegno .varco{stroke:var(--carta2);stroke-width:4.2px;stroke-linecap:butt;vector-effect:non-scaling-stroke;pointer-events:none}
 .pianta-disegno .varco-segno{stroke:var(--tenue);stroke-width:1.3px;stroke-dasharray:3 5;vector-effect:non-scaling-stroke;pointer-events:none;opacity:.75}
 .pianta-disegno .stanza-nome{fill:var(--testo);font-family:inherit;font-weight:800;text-anchor:middle;dominant-baseline:central;pointer-events:none;letter-spacing:-.01em}
+.pianta-disegno .stanza-nome tspan{dominant-baseline:central}
 .pianta-disegno .stanza-nome.accesa{fill:#FFF8EA}
 .stanze{margin-top:14px}
 .stanze .eti-campo small{font-weight:600;color:var(--tenue);text-transform:none;letter-spacing:0;margin-left:4px}

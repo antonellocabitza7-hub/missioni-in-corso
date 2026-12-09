@@ -40,7 +40,7 @@ const pagina = `<!doctype html>
   .stanza{fill:#F5E9D0;stroke:#3A2A1C;stroke-width:2.2px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
   .varco{stroke:#F5E9D0;stroke-width:4.2px;vector-effect:non-scaling-stroke}
   .varco-segno{stroke:#75614B;stroke-width:1.3px;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
-  .stanza-nome{fill:#3A2A1C;font-weight:800;text-anchor:middle;dominant-baseline:central}
+  .stanza-nome,.stanza-nome tspan{fill:#3A2A1C;font-weight:800;text-anchor:middle;dominant-baseline:central}
   ol{padding-left:22px} li{margin:6px 0}
 </style></head><body><main>
 <h1>Piante di casa: link privato</h1>

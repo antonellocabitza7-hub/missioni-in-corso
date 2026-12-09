@@ -86,7 +86,8 @@ function dentro(p, x, y) {
 }
 
 // Dove scrivere il nome di una stanza: il punto e l'inclinazione in cui la scritta sta tutta dentro i muri,
-// più grande possibile. Prova in orizzontale, lungo il muro più lungo e di traverso. null se non ci sta.
+// più grande possibile. Prova in orizzontale, lungo il muro più lungo e di traverso; i nomi lunghi anche
+// su due righe ("Camera" sopra, "matrimoniale" sotto). null se non ci sta.
 const POSTI = new Map();
 const BORDO_SCRITTA = [[-1, -1], [-0.5, -1], [0, -1], [0.5, -1], [1, -1], [1, 0], [1, 1], [0.5, 1], [0, 1], [-0.5, 1], [-1, 1], [-1, 0]];
 function postoDelNome(s, base) {
@@ -105,9 +106,17 @@ function postoDelNome(s, base) {
   const [mx, my] = centro(p), diag = Math.hypot(x1 - x0, y1 - y0) || 1;
   const misure = [1, 0.88, 0.77, 0.68, 0.6, 0.53].map((k) => k * base);
   const N = 14;
+  // una riga, oppure due spezzando allo spazio più vicino alla metà (mai lasciando un pezzetto come "1" da solo)
+  const modi = [[s.nome]];
+  const tagli = [...s.nome].map((c, i) => (c === " " ? i : -1)).filter((i) => i >= 3 && s.nome.length - i - 1 >= 3);
+  if (tagli.length) {
+    const t = tagli.reduce((a, b) => (Math.abs(b - s.nome.length / 2) < Math.abs(a - s.nome.length / 2) ? b : a));
+    modi.push([s.nome.slice(0, t), s.nome.slice(t + 1)]);
+  }
   let meglio = null;
-  for (const giro of giri) {
-    const peso = giro === 0 ? 1 : 0.86, cos = Math.cos((giro * Math.PI) / 180), sin = Math.sin((giro * Math.PI) / 180);
+  for (const giro of giri) for (const righe of modi) {
+    const peso = (giro === 0 ? 1 : 0.86) * (righe.length === 1 ? 1 : 0.9), cos = Math.cos((giro * Math.PI) / 180), sin = Math.sin((giro * Math.PI) / 180);
+    const lettere = Math.max(...righe.map((r) => r.length));
     for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) {
       const cx = x0 + ((a + 0.5) * (x1 - x0)) / N, cy = y0 + ((b + 0.5) * (y1 - y0)) / N;
       if (!dentro(p, cx, cy)) continue;
@@ -115,12 +124,12 @@ function postoDelNome(s, base) {
       for (const corpo of misure) {
         const voto = corpo * peso - lontano;
         if (meglio && voto <= meglio.voto) break;
-        const mezzoL = corpo * s.nome.length * 0.335, mezzoA = corpo * 0.66;
+        const mezzoL = corpo * lettere * 0.335, mezzoA = corpo * (0.66 + 0.55 * (righe.length - 1));
         const ci_sta =
           BORDO_SCRITTA.every(([u, v]) => dentro(p, cx + u * mezzoL * cos - v * mezzoA * sin, cy + u * mezzoL * sin + v * mezzoA * cos)) &&
           // nessuno spigolo della stanza finisce sotto la scritta
           !p.some((_, i) => i % 2 === 0 && Math.abs((p[i] - cx) * cos + (p[i + 1] - cy) * sin) < mezzoL && Math.abs(-(p[i] - cx) * sin + (p[i + 1] - cy) * cos) < mezzoA);
-        if (ci_sta) { meglio = { x: cx, y: cy, corpo, giro, voto }; break; }
+        if (ci_sta) { meglio = { x: cx, y: cy, corpo, giro, voto, righe }; break; }
       }
     }
   }
@@ -158,7 +167,9 @@ export function disegnaPianta(pianta, { scelta = "", tocca = false, i = 0, nomi 
     const x = posto.x.toFixed(1), y = posto.y.toFixed(1);
     scritte +=
       '<text class="stanza-nome' + (accesa ? " accesa" : "") + '" x="' + x + '" y="' + y + '" font-size="' + posto.corpo.toFixed(1) + '"' +
-      (posto.giro ? ' transform="rotate(' + posto.giro + " " + x + " " + y + ')"' : "") + ">" + esc(s.nome) + "</text>";
+      (posto.giro ? ' transform="rotate(' + posto.giro + " " + x + " " + y + ')"' : "") + ">" +
+      (posto.righe.length === 1 ? esc(s.nome) : posto.righe.map((r, k) => '<tspan x="' + x + '" dy="' + (k ? 1.1 : -0.55) + 'em">' + esc(r) + "</tspan>").join("")) +
+      "</text>";
   }
   // i varchi: prima si cancella il muro, poi si mette un tratteggio leggero
   let varchi = "";
