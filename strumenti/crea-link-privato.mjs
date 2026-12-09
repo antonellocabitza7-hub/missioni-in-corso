@@ -48,7 +48,7 @@ const pagina = `<!doctype html>
 <ol>
   <li>Tocca <b>Manda su WhatsApp</b> e mandalo a te stesso e a Giorgia.</li>
   <li>Sul telefono aprite il link <b>una volta</b>: l'app dice "Piante caricate" e da quel momento le ha.</li>
-  <li>Su iPhone, se il link si apre in Safari e non nell'app installata: copiate il messaggio e usate "Incolla un link ricevuto" nell'app.</li>
+  <li>Su iPhone, se il link si apre in Safari e non nell'app installata: su WhatsApp tenete premuto il messaggio, "Copia", poi nell'app andate in "Missioni" e toccate "Incolla un link ricevuto".</li>
 </ol>
 <div class="tasti">
   <a class="b primo" href="https://wa.me/?text=${encodeURIComponent(messaggio)}" target="_blank" rel="noopener noreferrer">Manda su WhatsApp</a>
