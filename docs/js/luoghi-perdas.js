@@ -4,6 +4,7 @@
 // "primo: true" = si vede sempre; gli altri compaiono avvicinando la mappa.
 // "alto: true" = insegna col palo più lungo, per non coprire quella del vicino.
 export const LUOGHI_PERDAS = [
+  { id: "market", nome: "Market Superasso (Crai)", corto: "Market", lat: 39.67707, lng: 9.43951, icona: "spesa", primo: true },
   { id: "posta", nome: "Ufficio Postale", corto: "Posta", lat: 39.67895, lng: 9.44157, icona: "posta", primo: true },
   { id: "comune", nome: "Comune", corto: "Comune", lat: 39.67803, lng: 9.44137, icona: "comune", primo: true },
   { id: "banca", nome: "Banco di Sardegna", corto: "Banca", lat: 39.67988, lng: 9.44079, icona: "banca", primo: true },
@@ -20,5 +21,6 @@ export const LUOGHI_PERDAS = [
   { id: "piazza", nome: "Piazza Europa", corto: "Piazza Europa", lat: 39.67847, lng: 9.44145, icona: "albero" },
   { id: "capriccio", nome: "Bar Il Capriccio", corto: "Il Capriccio", lat: 39.6792, lng: 9.44117, icona: "caffe" },
   { id: "oasi", nome: "Bar Oasi", corto: "Oasi", lat: 39.6791, lng: 9.4413, icona: "caffe", alto: true },
+  { id: "campetto", nome: "Campetto di calcetto", corto: "Campetto", lat: 39.67679, lng: 9.43983, icona: "sport" },
   { id: "ristorante", nome: "Ristorante Mura", corto: "Ristorante", lat: 39.68198, lng: 9.44102, icona: "ristorante" },
 ];

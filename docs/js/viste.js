@@ -9,6 +9,8 @@ import {
 import { punti as inPunti, meseInParole, giornoBreve } from "./testi.js";
 import { esporta, importa } from "./archivio.js";
 import { LUOGHI_PERDAS } from "./luoghi-perdas.js";
+import { BACHECA } from "./bacheca.js";
+import { nuovoId, pulisciMissione } from "./logica.js";
 
 const missione = (id) => S.dati.missioni[id];
 const eMia = (m) => m.da !== S.dati.io; // tocca a me compierla
@@ -126,8 +128,8 @@ function disegnaScheda() {
     scheda.className = "scheda vuota";
     scheda.innerHTML =
       '<div class="maniglia-ferma"></div><h2 class="titolo piccolo">Nessuna missione in corso</h2>' +
-      '<p class="quieto">La mappa è tranquilla. Troppo tranquilla. Manda una missione a ' + esc(nome(altro(S.dati.io))) + ".</p>" +
-      '<div class="azioni una"><button type="button" class="btn primo" data-az="nuova">' + icona("piu") + "Nuova missione</button></div>";
+      '<p class="quieto">La mappa è tranquilla. Troppo tranquilla. Manda una missione a ' + esc(nome(altro(S.dati.io))) + ", oppure prendine una già pronta.</p>" +
+      '<div class="azioni"><button type="button" class="btn secondo" data-az="bacheca">' + icona("stella") + 'Bacheca</button><button type="button" class="btn primo" data-az="nuova">' + icona("piu") + "Nuova missione</button></div>";
     return;
   }
   const info = TIPI_INFO[m.tipo], mia = eMia(m), o = m.obiettivi[m.passo];
@@ -137,7 +139,7 @@ function disegnaScheda() {
     '<button type="button" class="maniglia" data-az="piega" aria-label="' + (S.piegata ? "Allarga la scheda" : "Riduci la scheda") + '"><span></span></button>' +
     sigillo(m.punti) +
     '<div class="testa"><span class="tipo" style="--c:' + (info.scritta || info.colore) + '">' + icona(m.tipo) + info.nome + "</span>" +
-    '<span class="da">' + avatar(m.da) + (mia ? "da " + esc(nome(m.da)) : "per " + esc(nome(altro(m.da)))) + "</span></div>" +
+    '<span class="da">' + (m.libera ? icona("stella") + (mia ? "dalla bacheca" : "bacheca · " + esc(nome(altro(m.da)))) : avatar(m.da) + (mia ? "da " + esc(nome(m.da)) : "per " + esc(nome(altro(m.da))))) + "</span></div>" +
     '<h2 class="titolo' + (m.titolo.length > 40 ? " lunghissimo" : m.titolo.length > 22 ? " lungo" : "") + '" data-az="piega">' + esc(m.titolo) + "</h2>" +
     '<div class="corpo">' +
     (o.testo || o.dettagli || m.obiettivi.length > 1
@@ -225,7 +227,7 @@ function paginaMissioni() {
   const linguette = [["daFare", "Da fare", e.daFare.length], ["assegnate", "Assegnate da me", e.assegnate.length], ["storico", "Storico", e.storico.length]];
   let lista;
   if (S.linguetta === "daFare") {
-    lista = e.daFare.map((m) => rigaMissione(m, "da " + lei)).join("") ||
+    lista = e.daFare.map((m) => rigaMissione(m, m.libera ? "dalla bacheca" : "da " + lei)).join("") ||
       vuoto("Niente da fare", "Nessuna missione per te. Goditela finché dura.");
   } else if (S.linguetta === "assegnate") {
     lista = e.assegnate.map((m) => rigaMissione(m, m.stato === "aperta" ? "per " + lei + " · in attesa" : "compiuta il " + giornoBreve(m.compiutaIl))).join("") ||
@@ -234,8 +236,10 @@ function paginaMissioni() {
     lista = e.storico.map((m) => rigaMissione(m, esc(nome(altro(m.da))) + " · " + giornoBreve(m.compiutaIl) + (m.premio ? " · " + esc(m.premio) : ""))).join("") ||
       vuoto("Storico vuoto", "Le imprese compiute finiranno qui.");
   }
+  if (S.linguetta === "bacheca") return paginaBacheca();
   return (
     '<header class="pag-testa"><h1>Missioni</h1></header>' +
+    '<button type="button" class="invito" data-az="bacheca">' + icona("stella") + "<span><b>Bacheca</b><small>" + BACHECA.length + " missioni già pronte: prendine una quando vuoi</small></span>" + icona("avanti") + "</button>" +
     '<div class="linguette" role="tablist">' +
     linguette.map(([id, testo, n]) => '<button type="button" role="tab" aria-selected="' + (S.linguetta === id) + '" data-az="linguetta" data-quale="' + id + '">' + testo + (n ? " <i>" + n + "</i>" : "") + "</button>").join("") +
     '</div><div class="lista">' + lista + "</div>" +
@@ -245,6 +249,55 @@ function paginaMissioni() {
   function vuoto(titolo, testo) {
     return '<div class="niente"><b>' + titolo + "</b><span>" + testo + "</span></div>";
   }
+}
+
+// ---------- bacheca: missioni già pronte da prendere ----------
+const stessoGiorno = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
+
+function statoBacheca(b) {
+  const mie = Object.values(S.dati.missioni).filter((m) => m.libera && m.da !== S.dati.io && m.titolo === b.titolo);
+  if (mie.some((m) => m.stato === "aperta")) return "presa";
+  if (mie.some((m) => m.stato === "compiuta" && stessoGiorno(m.compiutaIl, Date.now()))) return "fatta";
+  return "";
+}
+
+function paginaBacheca() {
+  const lei = esc(nome(altro(S.dati.io)));
+  return (
+    '<header class="pag-testa"><button type="button" class="testuale" data-az="linguetta" data-quale="daFare">' + icona("indietro") + "Missioni</button><h1>Bacheca</h1></header>" +
+    '<p class="quieto">Missioni già pronte, con il premio deciso prima. Prendine una quando vuoi: se la compi, i punti sono tuoi e il premio te lo deve ' + lei + ".</p>" +
+    '<div class="lista">' +
+    BACHECA.map((b) => {
+      const info = TIPI_INFO[b.tipo], stato = statoBacheca(b);
+      return (
+        '<div class="riga bacheca' + (stato ? " ferma" : "") + '"><span class="riga-tipo" style="--c:' + info.colore + ";--s:" + info.segno + '">' + icona(b.tipo) + "</span>" +
+        '<span class="riga-testo"><b>' + esc(b.titolo) + "</b><small>" + esc(b.testo) + '</small><small class="premio">' + icona("regalo") + esc(b.premio) + "</small></span>" +
+        '<span class="riga-punti">+' + b.punti + "</span>" +
+        (stato === "presa"
+          ? '<span class="riga-stato">' + icona("orologio") + "Già tra le tue missioni</span>"
+          : stato === "fatta"
+            ? '<span class="riga-stato">' + icona("spunta") + "Fatta oggi: torna domani</span>"
+            : '<button type="button" class="btn secondo basso" data-az="prendi" data-b="' + b.id + '">' + icona("piu") + "La faccio io</button>") +
+        "</div>"
+      );
+    }).join("") + "</div>"
+  );
+}
+
+function prendiDallaBacheca(id) {
+  const b = BACHECA.find((x) => x.id === id);
+  if (!b || statoBacheca(b)) return;
+  const l = b.luogo && LUOGHI_PERDAS.find((x) => x.id === b.luogo);
+  const m = pulisciMissione({
+    id: nuovoId(), da: altro(S.dati.io), libera: true, titolo: b.titolo, tipo: b.tipo, punti: b.punti, premio: b.premio, premioModo: "fisso",
+    dolce: !!b.dolce, obiettivi: [{ testo: b.testo, dettagli: "", luogo: l ? { nome: l.nome, lat: l.lat, lng: l.lng } : null }], creata: Date.now(), stato: "aperta",
+  });
+  S.dati.missioni[m.id] = m;
+  salvaDati();
+  S.appena.add(m.id);
+  S.linguetta = "daFare";
+  avviso("Presa. Ora è tra le tue missioni da fare.");
+  apriMissione(m.id);
 }
 
 function paginaClassifica() {
@@ -340,6 +393,7 @@ export function ridisegna() {
 
 export function mostraVista(vista) {
   if (S.vista === "nuova" && vista !== "nuova") servizi.chiudiModulo(true);
+  if (vista === "missioni" && S.vista === "missioni" && S.linguetta === "bacheca") S.linguetta = "daFare"; // secondo tocco sulla barra: si torna all'elenco
   S.vista = vista;
   document.body.dataset.vista = vista;
   $("#pagina").hidden = vista === "mappa" || vista === "nuova";
@@ -443,7 +497,12 @@ registra({
     avviso(eMia(m) ? "Missione tolta. Farò finta di niente." : "Missione ritirata.");
     mostraVista("mappa");
   },
-  linguetta: (el) => { S.linguetta = el.dataset.quale; ridisegna(); },
+  linguetta: (el) => { S.linguetta = el.dataset.quale; ridisegna(); $("#pagina").scrollTop = 0; },
+  bacheca: () => {
+    S.linguetta = "bacheca";
+    if (S.vista === "missioni") { ridisegna(); $("#pagina").scrollTop = 0; } else mostraVista("missioni");
+  },
+  prendi: (el) => prendiDallaBacheca(el.dataset.b),
   mese: (el) => {
     const mesi = mesiConPunti(S.dati.missioni);
     const i = mesi.findIndex((x) => x.anno === S.mese.anno && x.mese === S.mese.mese);

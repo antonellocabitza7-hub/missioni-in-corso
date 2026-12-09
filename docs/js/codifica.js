@@ -27,6 +27,7 @@ export function codifica(missione, nomi) {
     m.stato === "compiuta" ? Math.round(m.compiutaIl / 1000) : 0,
     MODI_PREMIO.indexOf(m.premioModo),
     m.opzioni,
+    m.libera ? 1 : 0,
   ];
   return LZ.compressToEncodedURIComponent(JSON.stringify(dati)).replace(/\+/g, "_");
 }
@@ -42,7 +43,7 @@ export function decodifica(testo) {
   }
   if (!Array.isArray(dati)) throw new Error("Questo link è rovinato o incompleto.");
   if (dati[0] !== VERSIONE) throw new Error("Questo link è di una versione più nuova dell'app. Aggiorna l'app e riprova.");
-  const [, id, da, nomeA, nomeB, titolo, tipo, punti, premio, scadenza, creata, obiettivi, dolce, compiuta, compiutaIl, premioModo, opzioni] = dati;
+  const [, id, da, nomeA, nomeB, titolo, tipo, punti, premio, scadenza, creata, obiettivi, dolce, compiuta, compiutaIl, premioModo, opzioni, libera] = dati;
   let missione;
   try {
     missione = pulisciMissione({
@@ -60,6 +61,7 @@ export function decodifica(testo) {
         Array.isArray(o) ? { testo: o[0], dettagli: o[1], luogo: o.length >= 5 ? { nome: o[2], lat: o[3], lng: o[4] } : null } : {}
       ),
       dolce: dolce === 1,
+      libera: libera === 1,
       stato: compiuta === 1 ? "compiuta" : "aperta",
       compiutaIl: Number(compiutaIl) * 1000,
     });

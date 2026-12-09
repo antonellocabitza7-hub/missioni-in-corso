@@ -278,6 +278,33 @@ try {
   await G.foto("busta-aperta-scuro", 2600);
   await G.tocca(CHIUDI);
 
+  console.log("\n10b. Bacheca: Giorgia prende una missione già pronta e la compie");
+  await G.tocca('.voce[data-vista="missioni"]');
+  await G.tocca('.invito[data-az="bacheca"]');
+  await G.foto("bacheca-scuro");
+  await G.larghezza("bacheca");
+  await G.tocca('.voce[data-vista="noi"]');
+  await G.tocca('[data-az="tema"][data-tema="chiaro"]');
+  await G.tocca('.voce[data-vista="missioni"]'); // si ritrova la bacheca dove la si era lasciata
+  await G.foto("bacheca");
+  await G.tocca('[data-az="prendi"][data-b="spesa"]');
+  await G.foto("bacheca-presa-al-market", 2600);
+  controlla("la missione della bacheca va al Market (Crai)", (await G.testo(".fatti")).includes("Market"));
+  await G.tocca('[data-az="compiuta"]');
+  await G.page.waitForSelector('#strato[data-tipo="festa"]', { timeout: 15000 });
+  const ritorno3 = await linkCopia(G);
+  await G.tocca(CHIUDI);
+  await G.tocca('.voce[data-vista="missioni"]');
+  await G.tocca('.invito[data-az="bacheca"]');
+  controlla("la stessa missione non si può rifare nello stesso giorno", (await G.testo(".lista")).includes("Fatta oggi"));
+  await A.page.goto(ritorno3);
+  await A.page.waitForSelector('#strato[data-tipo="compiuta-ricevuta"]', { timeout: 15000 });
+  controlla("Antonello viene avvisato della missione presa dalla bacheca", (await A.testo("#strato")).includes("bacheca"));
+  await A.foto("bacheca-compiuta-da-giorgia", 700);
+  da = await A.dati();
+  controlla("i punti della bacheca vanno a Giorgia", Object.values(da.missioni).some((m) => m.libera && m.stato === "compiuta" && m.da === "a" && m.punti === 2));
+  await A.tocca(CHIUDI);
+
   // ===== 5. Copia di sicurezza e link incollato =====
   console.log("\n11. Link incollato a mano");
   const N = await telefono("nuovo");

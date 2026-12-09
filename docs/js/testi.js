@@ -77,9 +77,11 @@ export function messaggioNuova(m, nomi, link) {
 // Messaggio WhatsApp di ritorno quando la missione è compiuta.
 export function messaggioCompiuta(m, nomi, link, cl) {
   const io = altro(m.da);
-  const righe = m.dolce
-    ? ["💛 Fatto, con amore: «" + m.titolo + "»"]
-    : ["✅ Missione compiuta: «" + m.titolo + "»"];
+  const righe = m.libera
+    ? [(m.dolce ? "💛" : "✅") + " Ho preso una missione dalla bacheca e l'ho compiuta: «" + m.titolo + "»"]
+    : m.dolce
+      ? ["💛 Fatto, con amore: «" + m.titolo + "»"]
+      : ["✅ Missione compiuta: «" + m.titolo + "»"];
   righe.push("+" + punti(m.punti) + " per me.");
   if (m.premio) righe.push((m.premioModo === "scelta" ? "Ho scelto il premio: " : "Mi spetta: ") + m.premio + ".");
   if (cl) righe.push("Classifica del mese: " + nomi[io] + " " + cl[io].punti + ", " + nomi[m.da] + " " + cl[m.da].punti + ".");

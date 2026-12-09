@@ -77,6 +77,7 @@ export function pulisciMissione(d) {
     opzioni,
     scadenza: pulisciScadenza(d.scadenza),
     dolce: d.dolce === undefined ? TIPI_DOLCI.includes(tipo) : !!d.dolce,
+    libera: !!d.libera, // presa dalla bacheca da chi la compie: "da" è l'altro, che deve il premio
     creata,
     stato: compiuta ? "compiuta" : "aperta",
     compiutaIl: compiuta ? (Number(d.compiutaIl) > 0 ? Number(d.compiutaIl) : Date.now()) : 0,
@@ -150,7 +151,7 @@ export function elenchi(missioni, io) {
   const perScadenza = (x, y) => (x.scadenza || "9999").localeCompare(y.scadenza || "9999") || y.creata - x.creata;
   return {
     daFare: tutte.filter((m) => m.stato === "aperta" && m.da !== io).sort(perScadenza),
-    assegnate: tutte.filter((m) => m.da === io).sort((x, y) => (x.stato === y.stato ? y.creata - x.creata : x.stato === "aperta" ? -1 : 1)),
+    assegnate: tutte.filter((m) => m.da === io && !m.libera).sort((x, y) => (x.stato === y.stato ? y.creata - x.creata : x.stato === "aperta" ? -1 : 1)),
     storico: tutte.filter((m) => m.stato === "compiuta").sort((x, y) => y.compiutaIl - x.compiutaIl),
   };
 }

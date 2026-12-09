@@ -178,7 +178,7 @@ function compiutaRicevuta(m) {
     "compiuta-ricevuta",
     '<canvas class="coriandoli" aria-hidden="true"></canvas><div class="foglio festa' + (m.dolce ? " dolce" : "") + '">' +
     '<div class="timbro-grande" role="img" aria-label="Missione compiuta">Missione<br>compiuta</div>' +
-    '<p class="motto">' + lei + " ce l'ha fatta: «" + esc(m.titolo) + "»</p>" +
+    '<p class="motto">' + lei + (m.libera ? " ha preso una missione dalla bacheca e l'ha compiuta: «" : " ce l'ha fatta: «") + esc(m.titolo) + "»</p>" +
     '<div class="bottino">' + sigillo(m.punti) + "<p><b>+" + inPunti(m.punti) + "</b> per " + lei + "</p>" + (premio ? '<p class="premio-vinto">' + icona("regalo") + "<span>" + premio + "</span></p>" : "") + "</div>" +
     classificaInRiga() +
     '<div class="azioni una"><button type="button" class="btn primo largo" data-az="chiudi-strato">' + (m.dolce ? "Che meraviglia" : "Onore al merito") + "</button></div></div>",

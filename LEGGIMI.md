@@ -25,9 +25,16 @@ Uno assegna una missione vera (la spesa, il pacco da ritirare, una sorpresa), l'
 - **Busta chiusa:** lo scrive chi assegna, ma chi riceve lo scopre solo a missione compiuta.
 - **A scelta:** chi assegna propone 2 o 3 premi, chi compie sceglie. Vale solo per le missioni toste da 3 punti.
 
+### La bacheca: missioni già pronte
+
+In "Missioni" c'è la **Bacheca**: un elenco di missioni già decise, con cosa fare, punti e premio stabiliti prima. Nessuno le assegna: chi vuole ne prende una con "La faccio io". Quando la compie prende i punti, e il premio glielo deve l'altro. L'altro lo viene a sapere dal solito link "Dillo su WhatsApp".
+
+- La stessa missione della bacheca si può rifare, ma non due volte nello stesso giorno.
+- Per cambiare l'elenco (titoli, cose da fare, punti, premi) si modifica il file `docs/js/bacheca.js`: basta chiederlo a Claude a parole.
+
 ### I luoghi
 
-- I luoghi di Perdasdefogu (Posta, Comune, Banca, B&B del Corso, Farmacia e altri) sono già pronti e si vedono sulla mappa come piccole insegne.
+- I luoghi di Perdasdefogu (Market Superasso Crai, Posta, Comune, Banca, B&B del Corso, Farmacia e altri) sono già pronti e si vedono sulla mappa come piccole insegne.
 - Le missioni si possono mettere **ovunque**: nella ricerca scrivi una via o un paese (Tortolì, Cagliari, Roma), oppure sposta la mappa e tocca il punto.
 - Per salvare un luogo tuo (Casa, il Market, la palestra): scegli il punto nel modulo e tocca "Salva tra i miei luoghi". Resta solo su quel telefono.
 - Il tasto **2D / 3D** sulla mappa passa dalla mappa piatta a quella in rilievo.
@@ -117,6 +124,7 @@ Altri comandi:
 | `docs/js/viste.js`, `modulo.js`, `strati.js` | Schermate, modulo "Nuova missione", fogli (arrivo, festa, condivisione) |
 | `docs/js/mappa.js`, `stile-mappa.js` | La mappa e il suo stile "Carta dell'isola" |
 | `docs/js/luoghi-perdas.js` | I luoghi pronti del paese |
+| `docs/js/bacheca.js` | Le missioni già pronte della bacheca |
 | `docs/sw.js` | Fa funzionare l'app senza rete |
 | `test/` | Prove automatiche |
 | `strumenti/` | Server di prova, prova del giro, preparazione di icone e componenti |
