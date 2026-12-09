@@ -8,7 +8,8 @@
     "componenti": "node strumenti/prepara-componenti.mjs",
     "giro": "node strumenti/prova-giro.mjs",
     "icone": "node strumenti/crea-icone.mjs",
-    "online": "node strumenti/prova-online.mjs"
+    "online": "node strumenti/prova-online.mjs",
+    "luogo": "node strumenti/foto-luogo.mjs"
   },
   "license": "UNLICENSED",
   "type": "module",

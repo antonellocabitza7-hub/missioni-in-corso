@@ -125,6 +125,7 @@ const icone = {
   caffe: "coffee",
   negozio: "storefront",
   ristorante: "fork-knife",
+  pizza: "pizza",
 };
 const voci = [];
 for (const [nome, phosphor] of Object.entries(icone)) {

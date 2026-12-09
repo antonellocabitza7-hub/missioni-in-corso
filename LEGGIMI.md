@@ -34,7 +34,7 @@ In "Missioni" c'è la **Bacheca**: un elenco di missioni già decise, con cosa f
 
 ### I luoghi
 
-- I luoghi di Perdasdefogu (Market Superasso Crai, Posta, Comune, Banca, B&B del Corso, Farmacia e altri) sono già pronti e si vedono sulla mappa come piccole insegne.
+- I luoghi di Perdasdefogu (Market Superasso Crai, Posta, Comune, Banca, B&B del Corso, Farmacia, Pasticceria, La Ruota, Il Civico 10 e altri) sono già pronti e si vedono sulla mappa come piccole insegne.
 - Le missioni si possono mettere **ovunque**: nella ricerca scrivi una via o un paese (Tortolì, Cagliari, Roma), oppure sposta la mappa e tocca il punto.
 - Per salvare un luogo tuo (Casa, il Market, la palestra): scegli il punto nel modulo e tocca "Salva tra i miei luoghi". Resta solo su quel telefono.
 - Il tasto **2D / 3D** sulla mappa passa dalla mappa piatta a quella in rilievo.
@@ -112,6 +112,7 @@ Altri comandi:
 - `npm test`: prova le regole dell'app e i link (codifica, decodifica, niente doppioni).
 - `npm run giro`: prova il giro completo su due telefoni finti larghi 390 px e salva le schermate in `prove/schermate`.
 - `npm run online`: prova il giro sull'indirizzo pubblico vero (dopo un aggiornamento) e salva le schermate in `prove/online`.
+- `npm run luogo pasticceria`: fotografa la mappa attorno a un luogo pronto, per controllare che l'insegna sia nel punto giusto (schermate in `prove/luoghi`).
 - `npm run componenti`: ricopia mappa, caratteri e icone dentro `docs` (serve solo se si aggiornano).
 - `npm run icone`: ridisegna l'icona dell'app.
 
