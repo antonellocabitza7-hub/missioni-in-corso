@@ -111,6 +111,7 @@ Altri comandi:
 
 - `npm test`: prova le regole dell'app e i link (codifica, decodifica, niente doppioni).
 - `npm run giro`: prova il giro completo su due telefoni finti larghi 390 px e salva le schermate in `prove/schermate`.
+- `npm run online`: prova il giro sull'indirizzo pubblico vero (dopo un aggiornamento) e salva le schermate in `prove/online`.
 - `npm run componenti`: ricopia mappa, caratteri e icone dentro `docs` (serve solo se si aggiornano).
 - `npm run icone`: ridisegna l'icona dell'app.
 
