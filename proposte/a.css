@@ -1,0 +1,81 @@
+/* PROPOSTA A, "Carta dell'isola": mappa da avventura su carta calda, titoli morbidi, sigillo di ceralacca. */
+body.p-a{
+  --carta:#FFF8EA; --carta2:#F5E9D0; --testo:#3A2A1C; --tenue:#7B6751; --linea:rgba(58,42,28,.16);
+  --accento:#C4502E; --accento-fondo:#9A3B1F; --su-accento:#FFF6E8;
+  --mare:#1F7A78; --oro:#DDA020; --verde:#5E7F3B;
+  --ombra:0 10px 28px rgba(74,50,26,.22),0 2px 6px rgba(74,50,26,.12);
+  --titoli:"Fraunces",Georgia,serif;
+}
+body.p-a.tema-scuro{
+  --carta:#25322F; --carta2:#1C2726; --testo:#F3E6C8; --tenue:#AFA58B; --linea:rgba(243,230,200,.16);
+  --accento:#F0824F; --accento-fondo:#B4552B; --su-accento:#2A1408;
+  --mare:#6FCFC8; --oro:#F2C14E; --verde:#A9C77C;
+  --ombra:0 10px 28px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.3);
+}
+/* grana della carta sopra la mappa */
+.p-a .grana{display:block;opacity:.5;mix-blend-mode:multiply;
+  background:
+    radial-gradient(ellipse at 50% 38%,transparent 45%,rgba(120,82,40,.28) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .2  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");}
+.p-a.tema-scuro .grana{mix-blend-mode:soft-light;opacity:.55;
+  background:
+    radial-gradient(ellipse at 50% 38%,transparent 40%,rgba(0,0,0,.55) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .95  0 0 0 0 .8  0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+.p-a .marchio{display:flex;align-items:center;gap:8px;height:46px;padding:0 16px 1px 12px;border-radius:23px;background:var(--carta);box-shadow:var(--ombra);
+  font-family:var(--titoli);font-weight:900;font-size:20px;letter-spacing:-.02em;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144}
+.p-a .marchio .ic{font-size:24px;color:var(--mare)}
+.p-a .marchio em{font-style:italic;font-weight:600;color:var(--accento)}
+.p-a .gara{height:46px;padding:0 8px;border-radius:23px;background:var(--carta);box-shadow:var(--ombra)}
+.p-a .gara b{font-family:var(--titoli);font-weight:900;font-size:23px;font-variation-settings:"SOFT" 100,"opsz" 144;line-height:1}
+.p-a .gara i{font-style:normal;color:var(--tenue);font-weight:800}
+.p-a .avatar.io{background:var(--mare);color:var(--carta)}
+.p-a .avatar.lei{background:var(--oro);color:#3A2A1C}
+.p-a .corona{color:var(--oro);filter:drop-shadow(0 1px 0 rgba(58,42,28,.5))}
+.p-a .tasti button{border:0;border-radius:50%;background:var(--carta);color:var(--mare);box-shadow:var(--ombra)}
+
+.p-a .scheda{background:var(--carta);border-radius:30px 30px 0 0;padding:10px 20px 20px;box-shadow:0 -12px 34px rgba(74,50,26,.24)}
+.p-a.tema-scuro .scheda{box-shadow:0 -12px 34px rgba(0,0,0,.5)}
+.p-a .maniglia{width:44px;height:5px;border-radius:9px;background:var(--linea);margin:0 auto 14px}
+.p-a .punti{position:absolute;top:-26px;right:20px;width:84px;height:84px;display:grid;place-items:center;align-content:center;transform:rotate(-9deg);color:var(--su-accento);filter:drop-shadow(0 6px 8px rgba(74,50,26,.3))}
+.p-a .punti svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--accento);stroke:var(--su-accento);opacity:1}
+.p-a .punti svg circle{opacity:.6}
+.p-a .punti .num{position:relative;font-family:var(--titoli);font-weight:900;font-size:30px;line-height:.9;font-variation-settings:"SOFT" 100,"opsz" 144}
+.p-a .punti .eti{position:relative;font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.p-a .testa{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue);padding-right:96px}
+.p-a .tipo{color:var(--accento)}
+.p-a .tipo .ic{font-size:18px}
+.p-a h1{font-family:var(--titoli);font-weight:900;font-size:40px;line-height:.96;letter-spacing:-.03em;margin:10px 0 8px;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;text-wrap:balance}
+.p-a .obiettivo{font-size:15.5px;line-height:1.4;color:var(--tenue)}
+.p-a .passo{display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mare);margin-bottom:2px}
+.p-a .palio{display:flex;align-items:baseline;gap:8px;margin-top:14px;padding:12px 0;border-top:2px dashed var(--linea);border-bottom:2px dashed var(--linea)}
+.p-a .palio .ic{font-size:19px;color:var(--oro);align-self:center}
+.p-a .palio .eti{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tenue)}
+.p-a .palio .val{font-family:var(--titoli);font-style:italic;font-weight:600;font-size:19px;letter-spacing:-.01em;font-variation-settings:"SOFT" 100,"opsz" 40}
+.p-a .fatti{margin-top:12px;font-size:14px;color:var(--tenue)}
+.p-a .fatti b{color:var(--testo);font-weight:800}
+.p-a .fatti .ic{font-size:18px;color:var(--mare)}
+.p-a .azioni{grid-template-columns:auto 1fr;margin-top:16px}
+.p-a .btn{border-radius:999px;font-weight:800;font-size:16.5px;padding:0 20px;border:0}
+.p-a .btn.secondo{background:transparent;box-shadow:inset 0 0 0 2px var(--testo)}
+.p-a .btn.primo{background:var(--accento);color:var(--su-accento);box-shadow:0 5px 0 var(--accento-fondo);margin-bottom:5px}
+
+.p-a .barra{background:var(--carta);border-top:1px solid var(--linea);padding:0 6px;color:var(--tenue)}
+.p-a .voce.attiva{color:var(--accento)}
+.p-a .conta{background:var(--accento);color:var(--su-accento)}
+.p-a .voce.nuova{color:var(--testo)}
+.p-a .tondo{width:62px;height:62px;margin-top:-30px;border-radius:50%;background:var(--accento);color:var(--su-accento);border:5px solid var(--carta);box-shadow:0 5px 0 -1px var(--accento-fondo),0 12px 18px rgba(74,50,26,.25)}
+
+/* segnaposto a goccia con l'icona del tipo e chi l'ha assegnata */
+.p-a .pin{--c:var(--accento)}
+.p-a .pin.tipo-spesa{--c:var(--verde)}
+.p-a .pin.tipo-sorpresa{--c:var(--oro)}
+.p-a .pin .goccia{border-radius:50% 50% 50% 7px;transform:rotate(-45deg);background:var(--c);border:3px solid var(--carta);box-shadow:-3px 5px 10px rgba(58,42,28,.4);color:var(--carta)}
+.p-a .pin.tipo-sorpresa .goccia{color:#3A2A1C}
+.p-a .pin .goccia .ic{transform:rotate(45deg)}
+.p-a .pin .chi{border:2px solid var(--carta);box-shadow:0 2px 4px rgba(58,42,28,.3)}
+.p-a .radar{border:2.5px solid var(--accento);opacity:.75;transform:scale(1.5,.75)}
+.p-a .radar.due{transform:scale(2.7,1.35);opacity:.35}
+.p-a .io-sono-qui{background:var(--mare);border:3.5px solid var(--carta);box-shadow:0 0 0 9px color-mix(in srgb,var(--mare) 25%,transparent),0 2px 6px rgba(58,42,28,.4)}
+.p-a .maplibregl-ctrl-attrib{background:color-mix(in srgb,var(--carta) 80%,transparent);color:var(--tenue)}
+.p-a .maplibregl-ctrl-attrib a{color:var(--tenue)}

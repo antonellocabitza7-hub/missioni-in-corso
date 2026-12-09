@@ -1,0 +1,49 @@
+/* Parti comuni alle due proposte: caratteri e posizioni. I colori sono in a.css e b.css. */
+@font-face{font-family:"Fraunces";src:url("../docs/fonts/fraunces-latin-full-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:block}
+@font-face{font-family:"Fraunces";src:url("../docs/fonts/fraunces-latin-full-italic.woff2") format("woff2");font-weight:100 900;font-style:italic;font-display:block}
+@font-face{font-family:"Unbounded";src:url("../docs/fonts/unbounded-latin-wght-normal.woff2") format("woff2");font-weight:200 900;font-style:normal;font-display:block}
+@font-face{font-family:"Figtree";src:url("../docs/fonts/figtree-latin-wght-normal.woff2") format("woff2");font-weight:300 900;font-style:normal;font-display:block}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Figtree",system-ui,sans-serif;font-size:16px;line-height:1.35;color:var(--testo);background:var(--carta);-webkit-font-smoothing:antialiased;--barra-h:76px}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.ic{width:1em;height:1em;flex:none;display:block}
+#mappa{position:absolute;inset:0}
+.grana{position:absolute;inset:0;pointer-events:none;z-index:2;display:none}
+#sopra{position:absolute;inset:0;z-index:5;pointer-events:none}
+#sopra > *{pointer-events:auto}
+
+.alto{position:absolute;top:0;left:0;right:0;padding:14px 14px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.avatar{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:800;font-size:14px;line-height:1;flex:none}
+.corona{position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(8deg);font-size:15px}
+.gara{display:flex;align-items:center;gap:7px}
+.tasti{position:absolute;right:14px;top:78px;display:flex;flex-direction:column;gap:10px}
+.tasti button{width:46px;height:46px;display:grid;place-items:center;font-size:22px}
+
+.scheda{position:absolute;left:0;right:0;bottom:var(--barra-h)}
+.testa{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.tipo,.da{display:inline-flex;align-items:center;gap:6px}
+.da .avatar{width:22px;height:22px;font-size:11px}
+.fatti{display:flex;flex-wrap:wrap;gap:6px 16px}
+.fatti > span{display:inline-flex;align-items:center;gap:6px}
+.azioni{display:grid;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;white-space:nowrap}
+.btn .ic{font-size:20px}
+
+.barra{position:absolute;left:0;right:0;bottom:0;height:var(--barra-h);display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+.voce{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700}
+.segno{position:relative;display:grid;place-items:center;font-size:25px}
+.conta{position:absolute;top:-6px;right:-11px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;line-height:1}
+.tondo{display:grid;place-items:center;font-size:28px}
+
+.pin{position:relative;width:46px;height:56px}
+.pin .goccia{position:absolute;left:0;top:0;width:46px;height:46px;display:grid;place-items:center;font-size:23px}
+.pin .chi{position:absolute;right:-9px;top:-9px;width:24px;height:24px;font-size:11px}
+.pin:not(.attivo){transform-origin:50% 100%;scale:.84}
+.radar{position:absolute;left:50%;bottom:-13px;width:30px;height:30px;margin-left:-15px;border-radius:50%}
+.io-sono-qui{width:20px;height:20px;border-radius:50%}
+.maplibregl-ctrl-bottom-left{bottom:var(--sopra-scheda,0px);left:4px}
+.fatti small{font-size:inherit}
+.maplibregl-ctrl-attrib{font-size:10px}
