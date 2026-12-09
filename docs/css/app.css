@@ -474,7 +474,7 @@ body[data-vista="nuova"] .barra{display:none}
 .stanze{margin-top:14px}
 .stanze .eti-campo small{font-weight:600;color:var(--tenue);text-transform:none;letter-spacing:0;margin-left:4px}
 .pianta.scegli{margin:8px 0 10px;padding:12px;border-radius:20px;background:var(--carta);box-shadow:inset 0 0 0 2px var(--linea)}
-.pianta.scegli .pianta-disegno{max-height:300px}
+.pianta.scegli .pianta-disegno{max-height:370px}
 .pianta.grande{margin:14px 0 6px;padding:14px;border-radius:22px;background:var(--carta2)}
 .pianta.grande .stanza{fill:var(--carta)}
 .pianta.grande .stanza.accesa{fill:var(--accento)}
