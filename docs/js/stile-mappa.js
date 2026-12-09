@@ -22,7 +22,8 @@ const L_MINORI = [11, 0.4, 13, 1.4, 15, 4.5, 17, 12, 19, 30];
 const L_MEDIE = [8, 0.5, 11, 1.4, 13, 3, 15, 7, 17, 16, 19, 36];
 const L_GRANDI = [6, 0.6, 10, 1.8, 13, 4, 15, 9, 17, 20, 19, 42];
 
-export function creaStile(c) {
+// treD: true aggiunge le case in rilievo (la mappa va poi inclinata).
+export function creaStile(c, { treD = false } = {}) {
   const b = c.bordoStrade ?? 1.6;
   const maiuscolo = c.maiuscole ? "uppercase" : "none";
   const strada = (id, nomi, punti, colore, minzoom, extra = 0) => ({
@@ -40,6 +41,7 @@ export function creaStile(c) {
     version: 8,
     name: "Missioni in Corso",
     glyphs: GLIFI,
+    light: { anchor: "viewport", color: "#ffffff", intensity: 0.42, position: [1.2, 215, 38] },
     sources: { omt: { type: "vector", url: FONTE, attribution: ATTRIBUZIONE } },
     layers: [
       { id: "terra", type: "background", paint: { "background-color": c.terra } },
@@ -119,6 +121,22 @@ export function creaStile(c) {
       strada("minori", ["minor", "raceway", "busway"], L_MINORI, c.strada, 12),
       strada("medie", ["tertiary", "secondary"], L_MEDIE, c.stradaMedia, 9),
       strada("grandi", ["primary", "trunk", "motorway"], L_GRANDI, c.stradaGrande, 6),
+      ...(treD
+        ? [{
+            id: "case-3d", type: "fill-extrusion", source: "omt", "source-layer": "building", minzoom: 14,
+            paint: {
+              "fill-extrusion-color": c.case3d ?? c.case,
+              "fill-extrusion-height": [
+                "interpolate", ["linear"], ["zoom"],
+                14, 0,
+                15.2, ["*", ["coalesce", ["get", "render_height"], 5], c.spinta3d ?? 1.6],
+              ],
+              "fill-extrusion-base": 0,
+              "fill-extrusion-opacity": 0.94,
+              "fill-extrusion-vertical-gradient": true,
+            },
+          }]
+        : []),
       {
         id: "nomi-strade", type: "symbol", source: "omt", "source-layer": "transportation_name", minzoom: 14,
         layout: {

@@ -1,15 +1,16 @@
 {
   "name": "missioni-in-corso",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Missioni in Corso: le missioni di tutti i giorni, sulla mappa. Per due.",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test",
+    "avvia": "node strumenti/server.mjs",
+    "componenti": "node strumenti/prepara-componenti.mjs",
+    "giro": "node strumenti/prova-giro.mjs",
+    "icone": "node strumenti/crea-icone.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
+  "license": "UNLICENSED",
+  "type": "module",
   "devDependencies": {
     "@fontsource-variable/figtree": "^5.3.1",
     "@fontsource-variable/fraunces": "^5.3.1",
@@ -18,5 +19,6 @@
     "lz-string": "^1.5.0",
     "maplibre-gl": "^6.21.0",
     "puppeteer-core": "^26.1.0"
-  }
+  },
+  "private": true
 }

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Missioni in Corso</title>
+<meta name="description" content="Le missioni di tutti i giorni, sulla mappa. Per due.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://tiles.openfreemap.org https://nominatim.openstreetmap.org; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#FFF8EA">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Missioni">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icone/icona-192.png">
+<link rel="apple-touch-icon" href="icone/icona-apple.png">
+<link rel="preload" href="fonts/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/prima.js"></script>
+</head>
+<body data-vista="mappa">
+<div id="mappa" aria-label="Mappa delle missioni"></div>
+<div class="grana" aria-hidden="true"></div>
+
+<div id="sopra">
+  <header class="alto">
+    <p class="marchio"><span data-ic="bussola"></span><span>Missioni <em>in corso</em></span></p>
+    <button type="button" class="gara" id="gara" data-az="vista" data-vista="classifica"></button>
+  </header>
+  <div class="tasti">
+    <button type="button" data-az="posizione" aria-label="Mostra dove sono"><span data-ic="mirino"></span></button>
+    <button type="button" id="tasto-rilievo" data-az="rilievo">2D</button>
+  </div>
+
+  <section class="scheda vuota" id="scheda" aria-live="polite"></section>
+  <main id="pagina" hidden></main>
+  <section id="modulo" aria-label="Nuova missione" hidden></section>
+
+  <nav class="barra" aria-label="Sezioni">
+    <button type="button" class="voce attiva" data-az="vista" data-vista="mappa"><span class="segno"><span data-ic="mappa"></span></span>Mappa</button>
+    <button type="button" class="voce" data-az="vista" data-vista="missioni"><span class="segno"><span data-ic="elenco"></span><i class="conta" id="conta-missioni" hidden></i></span>Missioni</button>
+    <button type="button" class="voce nuova" data-az="nuova" aria-label="Nuova missione"><span class="tondo"><span data-ic="piu"></span></span>Nuova</button>
+    <button type="button" class="voce" data-az="vista" data-vista="classifica"><span class="segno"><span data-ic="coppa"></span></span>Classifica</button>
+    <button type="button" class="voce" data-az="vista" data-vista="noi"><span class="segno"><span data-ic="noi"></span></span>Noi due</button>
+  </nav>
+</div>
+
+<div id="strato" hidden></div>
+<div id="avvisi" role="status" aria-live="polite"></div>
+<input type="file" id="file-foto" accept="image/*" hidden>
+<input type="file" id="file-copia" accept="application/json,.json,.txt" hidden>
+<noscript><p style="padding:24px;font-family:sans-serif">Per usare Missioni in Corso serve JavaScript attivo nel browser.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

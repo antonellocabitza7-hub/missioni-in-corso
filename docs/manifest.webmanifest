@@ -1,0 +1,20 @@
+{
+  "name": "Missioni in Corso",
+  "short_name": "Missioni",
+  "description": "Le missioni di tutti i giorni, sulla mappa. Per due.",
+  "lang": "it",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5E9D0",
+  "theme_color": "#FFF8EA",
+  "categories": ["lifestyle", "productivity"],
+  "icons": [
+    { "src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone/icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone/icona-piena-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
