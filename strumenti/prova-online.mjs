@@ -65,7 +65,24 @@ try {
   controlla("la parte che fa funzionare l'app senza rete è attiva", sw);
   const bacheca = await G.page.evaluate(async () => (await import("./js/bacheca.js")).BACHECA.length);
   controlla("la bacheca pubblicata ha le missioni pronte (" + bacheca + ")", bacheca > 5);
-  const siti = [...new Set([...A.altrove, ...G.altrove])].sort();
+  // piante di casa: online non ce n'è nessuna; si prova il link privato con una pianta inventata
+  const P = await telefono("piante");
+  await P.apri(BASE);
+  const linkPiante = await P.page.evaluate(async () => {
+    const { creaLinkPacchetto } = await import("./js/piante.js");
+    return creaLinkPacchetto(location.origin + location.pathname, {
+      luoghi: [{ id: "casaprova", nome: "Casa di prova", lat: 39.67847, lng: 9.44175, icona: "casa" }],
+      piante: [{ id: "prova", nome: "Casa di prova", piano: "Piano terra", ancore: [[39.67847, 9.44175]], stanze: [{ id: "cucina", nome: "Cucina", p: [0, 0, 60, 0, 60, 50, 0, 50] }, { id: "sala", nome: "Sala", p: [60, 0, 140, 0, 140, 50, 60, 50] }] }],
+    });
+  });
+  await P.page.goto(linkPiante);
+  await pausa(1200);
+  const conPiante = await P.page.evaluate(() => JSON.parse(localStorage.getItem("missioni-in-corso:v1")));
+  controlla("il link privato delle piante funziona sull'app pubblicata (pianta inventata)", conPiante?.piante?.length === 1 && conPiante.luoghi.some((l) => l.id === "casaprova"));
+  await P.foto("6-piante-caricate");
+  const senza = await G.page.evaluate(() => JSON.parse(localStorage.getItem("missioni-in-corso:v1")));
+  controlla("chi non ha aperto il link privato non ha nessuna pianta e nessun luogo di casa", (senza?.piante ?? []).length === 0 && (senza?.luoghi ?? []).length === 0);
+  const siti = [...new Set([...A.altrove, ...G.altrove, ...P.altrove])].sort();
   console.log("  altri siti contattati: " + (siti.join(", ") || "nessuno"));
   controlla("solo mappa e ricerca indirizzi, nient'altro", siti.every((h) => h === "tiles.openfreemap.org" || h === "nominatim.openstreetmap.org"));
 } catch (e) {
