@@ -1,6 +1,6 @@
 // Le schermate: scheda sulla mappa, elenco missioni, classifica, profilo "Noi due".
 import { S, servizi, registra, $, esc, nome, avatar, sigillo, salvaDati, avviso, classificaOra } from "./nucleo.js";
-import { icona } from "./icone.js";
+import { icona, haIcona } from "./icone.js";
 import { TIPI_INFO, applicaTema } from "./tema.js";
 import {
   altro, elenchi, luogoCorrente, distanzaMetri, formattaDistanza, scadenzaInParole,
@@ -10,7 +10,8 @@ import { punti as inPunti, meseInParole, giornoBreve } from "./testi.js";
 import { esporta, importa } from "./archivio.js";
 import { LUOGHI_PERDAS } from "./luoghi-perdas.js";
 import { BACHECA } from "./bacheca.js";
-import { nuovoId, pulisciMissione } from "./logica.js";
+import { nuovoId, pulisciMissione, nomeLuogo } from "./logica.js";
+import { piantaDelLuogo, stanzaDi, disegnaPianta } from "./piante.js";
 
 const missione = (id) => S.dati.missioni[id];
 const eMia = (m) => m.da !== S.dati.io; // tocca a me compierla
@@ -23,7 +24,7 @@ export function inGiro() {
 
 // Luoghi pronti: quelli del paese più quelli salvati su questo telefono.
 export function tuttiILuoghi() {
-  return [...S.dati.luoghi.map((l) => ({ ...l, corto: l.nome, icona: "puntina", primo: true, mio: true })), ...LUOGHI_PERDAS];
+  return [...S.dati.luoghi.map((l) => ({ ...l, corto: l.nome, icona: haIcona(l.icona) ? l.icona : "puntina", primo: true, mio: true })), ...LUOGHI_PERDAS];
 }
 
 function creaInsegna(l) {
@@ -85,13 +86,25 @@ function bloccoFatti(m) {
   let h = "";
   if (luogo) {
     const dist = S.posizione ? formattaDistanza(distanzaMetri(S.posizione, luogo)) : "";
-    h += '<span class="fatto">' + icona("segnaposto") + "<span>" + (dist ? "<b>" + dist + "</b> " : "") + "<small>" + esc(luogo.nome || "Punto sulla mappa") + "</small></span></span>";
+    h += '<span class="fatto">' + icona("segnaposto") + "<span>" + (dist ? "<b>" + dist + "</b> " : "") + "<small>" + esc(nomeLuogo(luogo)) + "</small></span></span>";
     if (!dist && m.stato === "aperta") h += '<button type="button" class="fatto tocca" data-az="posizione">' + icona("mirino") + "<b>Quanto dista?</b></button>";
   }
   if (sc && m.stato === "aperta") {
     h += '<span class="fatto' + (sc.scaduta ? " scaduta" : "") + '">' + icona("scadenza") + "<span><b>" + esc(sc.forte) + "</b> <small>" + esc(sc.debole) + (sc.scaduta ? " · scaduta" : "") + "</small></span></span>";
   }
-  return h ? '<div class="fatti">' + h + "</div>" : "";
+  return (h ? '<div class="fatti">' + h + "</div>" : "") + bloccoPianta(m, luogo);
+}
+
+// La missione è in una stanza di casa e su questo telefono c'è la pianta: si vede la stanza accesa.
+function bloccoPianta(m, luogo) {
+  const pianta = luogo?.stanza && piantaDelLuogo(S.dati.piante, luogo);
+  const stanza = pianta && stanzaDi(pianta, luogo.stanza.s);
+  if (!stanza) return "";
+  return (
+    '<button type="button" class="pianta-mini" data-az="vedi-pianta" data-id="' + m.id + '" aria-label="Apri la pianta: ' + esc(stanza.nome) + ", " + esc(pianta.nome) + '">' +
+    '<span class="pianta">' + disegnaPianta(pianta, { scelta: stanza.id, nomi: false }) + "</span>" +
+    '<span class="pianta-testo"><b>' + esc(stanza.nome) + "</b><small>" + esc(pianta.nome + (pianta.piano ? " · " + pianta.piano : "")) + '</small><small class="tocca">' + icona("lente") + "Vedi la pianta</small></span></button>"
+  );
 }
 
 function bloccoAzioni(m) {
@@ -181,7 +194,9 @@ function creaPin(m, cade) {
 function aggiornaMappa() {
   if (!S.mappa) return;
   const scheda = $("#scheda");
-  const occupato = S.vista === "mappa" ? innerHeight - scheda.getBoundingClientRect().top : 0;
+  // offsetTop non risente dell'animazione con cui la scheda sale: così la meta resta al centro della parte libera
+  const sopra = scheda.offsetParent;
+  const occupato = S.vista === "mappa" && sopra ? innerHeight - (sopra.getBoundingClientRect().top + scheda.offsetTop) : 0;
   document.body.style.setProperty("--sopra-scheda", Math.max(0, occupato) + "px");
   S.mappa.aggiornaInsegne(tuttiILuoghi().map((l) => ({ id: l.id, lat: l.lat, lng: l.lng, firma: l.nome + "|" + l.lat + "|" + l.lng, crea: () => creaInsegna(l) })));
   if (S.vista !== "mappa") return;
@@ -365,9 +380,15 @@ function paginaNoi() {
     "</section>" +
     '<section class="blocco"><h2 class="sez">I miei luoghi</h2>' +
     (d.luoghi.length
-      ? '<ul class="miei-luoghi">' + d.luoghi.map((l) => "<li>" + icona("puntina") + "<span>" + esc(l.nome) + '</span><button type="button" class="testuale" data-az="togli-luogo" data-luogo="' + l.id + '">Togli</button></li>').join("") + "</ul>"
+      ? '<ul class="miei-luoghi">' + d.luoghi.map((l) => "<li>" + icona(haIcona(l.icona) ? l.icona : "puntina") + "<span>" + esc(l.nome) + '</span><button type="button" class="testuale" data-az="togli-luogo" data-luogo="' + l.id + '">Togli</button></li>').join("") + "</ul>"
       : "") +
     '<p class="aiuto">I luoghi del paese (Posta, Comune, Banca, B&amp;B del Corso e gli altri) ci sono già. Per aggiungerne uno tuo, come Casa: crea una missione, scegli il punto sulla mappa e tocca "Salva tra i miei luoghi". Restano solo su questo telefono.</p></section>' +
+    '<section class="blocco"><h2 class="sez">Piante di casa</h2>' +
+    (d.piante.length
+      ? '<ul class="miei-luoghi">' + d.piante.map((p) => "<li>" + icona("casa") + "<span>" + esc(p.nome) + " <small>" + p.stanze.length + ' stanze</small></span><button type="button" class="testuale" data-az="vedi-pianta" data-pianta="' + p.id + '">Vedi</button><button type="button" class="testuale" data-az="togli-pianta" data-pianta="' + p.id + '">Togli</button></li>').join("") + "</ul>" +
+        '<p class="aiuto">Quando una missione è in uno di questi posti puoi scegliere anche la stanza. Le piante restano solo su questo telefono.</p>'
+      : '<p class="aiuto">Nessuna pianta su questo telefono. Le piante di casa arrivano con un link privato: lo apri una volta e restano qui, per scegliere la stanza delle missioni al chiuso.</p>') +
+    "</section>" +
     '<section class="blocco"><h2 class="sez">Copia di sicurezza</h2><p class="aiuto">Le missioni stanno solo su questo telefono. Ogni tanto salvane una copia: serve se cambi telefono o svuoti il browser.</p>' +
     '<div class="azioni"><button type="button" class="btn secondo" data-az="esporta">' + icona("scarica") + 'Salva copia</button><button type="button" class="btn secondo" data-az="importa">' + icona("carica") + "Carica copia</button></div></section>" +
     '<section class="blocco"><h2 class="sez">Riservatezza</h2><p class="aiuto">Nessun account, nessuna pubblicità, nessun tracciamento. Le missioni viaggiano dentro i link che mandi tu, non passano da nessun server. ' +
@@ -528,6 +549,17 @@ registra({
     if (!l) return;
     if (S.vista === "nuova") return servizi.luogoScelto({ nome: l.nome, lat: l.lat, lng: l.lng });
     avviso(l.nome, "luogo", { testo: "Missione qui", az: "nuova", dati: { luogo: l.id } });
+  },
+  "vedi-pianta": (el) => {
+    const m = el.dataset.id && missione(el.dataset.id), luogo = m && luogoCorrente(m);
+    const pianta = luogo ? piantaDelLuogo(S.dati.piante, luogo) : S.dati.piante.find((p) => p.id === el.dataset.pianta);
+    if (pianta) servizi.mostraPianta(pianta, luogo?.stanza?.s || "", m ? m.titolo : "");
+  },
+  "togli-pianta": (el) => {
+    S.dati.piante = S.dati.piante.filter((p) => p.id !== el.dataset.pianta);
+    salvaDati();
+    ridisegna();
+    avviso("Pianta tolta da questo telefono.");
   },
   "togli-luogo": (el) => {
     S.dati.luoghi = S.dati.luoghi.filter((l) => l.id !== el.dataset.luogo);

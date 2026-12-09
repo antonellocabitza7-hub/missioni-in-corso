@@ -457,3 +457,40 @@ body[data-vista="nuova"] .barra{display:none}
 .riga-stato{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border-radius:999px;background:var(--linea);font-size:14px;font-weight:700;color:var(--tenue)}
 .riga-stato .ic{font-size:17px}
 .da > .ic{font-size:17px;color:var(--oro-scritta)}
+
+/* ---------- piante di casa: stanze da toccare ---------- */
+.pianta{display:block}
+.pianta-disegno{display:block;width:100%;height:auto;max-height:46dvh;overflow:visible}
+.pianta-disegno .stanza{fill:var(--carta2);stroke:var(--testo);stroke-width:2.2px;stroke-linejoin:round;vector-effect:non-scaling-stroke;transition:fill .18s}
+.pianta-disegno .stanza.accesa{fill:var(--accento)}
+.pianta-disegno .stanza[data-az]{cursor:pointer;outline:none}
+.pianta-disegno .stanza[data-az]:active{fill:color-mix(in srgb,var(--mare) 30%,var(--carta2))}
+.pianta-disegno .stanza[data-az]:focus-visible{stroke:var(--mare);stroke-width:4px}
+.pianta-disegno .varco{stroke:var(--carta2);stroke-width:4.2px;stroke-linecap:butt;vector-effect:non-scaling-stroke;pointer-events:none}
+.pianta-disegno .varco-segno{stroke:var(--tenue);stroke-width:1.3px;stroke-dasharray:3 5;vector-effect:non-scaling-stroke;pointer-events:none;opacity:.75}
+.pianta-disegno .stanza-nome{fill:var(--testo);font-family:inherit;font-weight:800;text-anchor:middle;dominant-baseline:central;pointer-events:none;letter-spacing:-.01em}
+.pianta-disegno .stanza-nome.accesa{fill:#FFF8EA}
+.stanze{margin-top:14px}
+.stanze .eti-campo small{font-weight:600;color:var(--tenue);text-transform:none;letter-spacing:0;margin-left:4px}
+.pianta.scegli{margin:8px 0 10px;padding:12px;border-radius:20px;background:var(--carta);box-shadow:inset 0 0 0 2px var(--linea)}
+.pianta.scegli .pianta-disegno{max-height:300px}
+.pianta.grande{margin:14px 0 6px;padding:14px;border-radius:22px;background:var(--carta2)}
+.pianta.grande .stanza{fill:var(--carta)}
+.pianta.grande .stanza.accesa{fill:var(--accento)}
+.pianta.grande .varco{stroke:var(--carta)}
+.pianta-mini{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px;padding:10px 14px 10px 10px;border-radius:18px;background:color-mix(in srgb,var(--mare) 10%,transparent);text-align:left}
+.pianta-mini:active{background:color-mix(in srgb,var(--mare) 18%,transparent)}
+.pianta-mini .pianta{flex:none;width:112px;padding:6px;border-radius:12px;background:var(--carta)}
+.pianta-mini .pianta-disegno{max-height:84px}
+.pianta-mini .stanza{stroke-width:1.4px}
+.pianta-mini .varco{stroke-width:2.8px}
+.pianta-mini .varco-segno{display:none}
+.pianta-testo{display:grid;gap:1px;min-width:0}
+.pianta-testo b{font-family:var(--titoli);font-weight:900;font-size:21px;line-height:1.1;letter-spacing:-.015em;font-variation-settings:"SOFT" 100,"opsz" 40;overflow-wrap:anywhere}
+.pianta-testo small{font-size:13.5px;color:var(--tenue)}
+.pianta-testo .tocca{display:inline-flex;align-items:center;gap:5px;margin-top:3px;color:var(--mare);font-weight:800}
+.pianta-testo .tocca .ic{font-size:15px}
+.miei-luoghi span small{font-weight:600;color:var(--tenue);margin-left:4px}
+.scheda.piegata .pianta-mini{display:none}
+.pianta-per{display:flex;align-items:center;gap:7px}
+.pianta-per .ic{flex:none;font-size:17px}

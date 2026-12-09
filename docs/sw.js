@@ -9,7 +9,7 @@ const DA_TENERE = [
   "./", "index.html", "manifest.webmanifest", "css/app.css",
   "js/prima.js", "js/app.js", "js/nucleo.js", "js/archivio.js", "js/logica.js", "js/codifica.js", "js/testi.js",
   "js/tema.js", "js/stile-mappa.js", "js/mappa.js", "js/viste.js", "js/modulo.js", "js/strati.js", "js/festa.js",
-  "js/immagine.js", "js/icone.js", "js/icone-dati.js", "js/luoghi.js", "js/luoghi-perdas.js", "js/bacheca.js",
+  "js/immagine.js", "js/icone.js", "js/icone-dati.js", "js/luoghi.js", "js/luoghi-perdas.js", "js/bacheca.js", "js/piante.js",
 ];
 const DA_TENERE_FISSI = [
   "vendor/maplibre-gl.css", "vendor/maplibre-gl.mjs", "vendor/maplibre-gl-worker.mjs", "vendor/lz-string.mjs",

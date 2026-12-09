@@ -1,0 +1,20 @@
+{
+  "nota": "Esempio inventato del formato delle piante (serve alle prove). Le piante vere stanno nella cartella privato, che non va su GitHub.",
+  "luoghi": [
+    { "id": "casaprova", "nome": "Casa di prova", "lat": 39.67847, "lng": 9.44175, "icona": "casa" }
+  ],
+  "piante": [
+    {
+      "id": "prova", "nome": "Casa di prova", "piano": "Piano terra",
+      "ancore": [[39.67847, 9.44175]],
+      "stanze": [
+        { "id": "cucina", "nome": "Cucina", "p": [0,0, 60,0, 60,50, 0,50] },
+        { "id": "soggiorno", "nome": "Soggiorno", "p": [60,0, 140,0, 140,50, 60,50] },
+        { "id": "corridoio", "nome": "Corridoio", "p": [0,50, 140,50, 140,64, 0,64] },
+        { "id": "camera", "nome": "Camera", "p": [0,64, 80,64, 80,120, 0,120] },
+        { "id": "bagno", "nome": "Bagno", "p": [80,64, 140,64, 140,120, 80,120] }
+      ],
+      "varchi": [[60,0, 60,30]]
+    }
+  ]
+}

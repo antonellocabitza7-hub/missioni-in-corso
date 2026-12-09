@@ -3,10 +3,11 @@
 // Antonello crea una missione e la manda; Giorgia apre il link, la compie e rimanda il link;
 // poi il contrario, con premio a scelta e una missione fuori paese. Alla fine prova l'app senza rete.
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
+import { creaLinkPacchetto, pulisciPacchetto } from "../docs/js/piante.js";
 
 const radice = join(dirname(fileURLToPath(import.meta.url)), "..");
 const porta = 4175;
@@ -304,6 +305,89 @@ try {
   da = await A.dati();
   controlla("i punti della bacheca vanno a Giorgia", Object.values(da.missioni).some((m) => m.libera && m.stato === "compiuta" && m.da === "a" && m.punti === 2));
   await A.tocca(CHIUDI);
+
+  // ===== 4b. Piante di casa: link privato, stanza scelta sulla pianta, arrivo sull'altro telefono =====
+  console.log("\n10c. Piante di casa: link privato e missione in una stanza");
+  // le piante vere se ci sono (cartella privato, mai su GitHub), altrimenti quelle inventate di esempio
+  const filePiante = [join(radice, "privato", "casa.json"), join(radice, "strumenti", "esempio-piante.json")].find((f) => existsSync(f));
+  const pacchetto = pulisciPacchetto(JSON.parse(readFileSync(filePiante, "utf8")));
+  const linkPiante = creaLinkPacchetto(BASE, pacchetto);
+  const casa = pacchetto.luoghi[0], pianta = pacchetto.piante[0], st1 = pianta.stanze[0], st2 = pianta.stanze[1];
+  console.log("  piante prese da " + (filePiante.includes("privato") ? "privato/casa.json" : "esempio-piante.json") + ", link lungo " + linkPiante.length + " caratteri");
+  await A.page.goto(linkPiante);
+  await pausa(900);
+  da = await A.dati();
+  controlla("il link privato carica le piante sul telefono", da.piante.length === pacchetto.piante.length && da.luoghi.some((l) => l.id === casa.id));
+  controlla("le missioni già salvate restano tutte", Object.keys(da.missioni).length >= 4);
+  controlla("il link privato è sparito dall'indirizzo", !(await A.page.evaluate(() => location.hash)));
+  controlla("l'app conferma che restano sul telefono", (await A.testo("#avvisi")).includes("Piante caricate"));
+  await A.foto("piante-caricate", 600);
+  await A.tocca('.voce[data-vista="mappa"]');
+  await A.tocca(".voce.nuova");
+  await A.scrivi("#campo-titolo", "Operazione divano");
+  await A.tocca('[data-az="tipo"][data-tipo="casa"]');
+  await A.scrivi('[data-c="testo"][data-i="0"]', "Sistema i cuscini prima che arrivino gli ospiti");
+  await A.tocca('.striscia [data-luogo="' + casa.id + '"]');
+  await A.page.waitForSelector(".stanze .pianta-disegno", { visible: true, timeout: 15000 });
+  controlla("scelto il luogo di casa compare la pianta con le stanze", (await A.page.$$(".stanze polygon.stanza")).length === pianta.stanze.length);
+  await A.page.$eval(".stanze", (el) => el.scrollIntoView({ block: "center" }));
+  await A.foto("modulo-pianta", 700);
+  await A.larghezza("modulo con la pianta");
+  await A.tocca('.stanze polygon[data-s="' + st1.id + '"]');
+  controlla("toccando una stanza sulla pianta la si sceglie", (await A.testo(".luogo-scelto")).includes(st1.nome + ", " + casa.nome));
+  await A.page.$eval('.stanze .striscia [data-s="' + st2.id + '"]', (el) => el.click());
+  await pausa(300);
+  controlla("si può scegliere anche dal nome sotto la pianta", (await A.testo(".luogo-scelto")).includes(st2.nome + ", " + casa.nome) && (await A.page.$$(".stanze polygon.accesa")).length === 1);
+  await A.page.$eval(".stanze", (el) => el.scrollIntoView({ block: "center" }));
+  await A.foto("modulo-stanza-scelta", 700);
+  await A.tocca('[data-az="punti"][data-punti="1"]');
+  await A.scrivi('[data-c="premio"]', "Scelgo io il film");
+  await A.tocca('[data-az="crea"]');
+  await A.page.waitForSelector('#strato[data-tipo="condividi"]', { timeout: 15000 });
+  await A.page.waitForSelector("#cartolina.pronta", { timeout: 20000 }).catch(() => console.log("  (cartolina non pronta)"));
+  const linkStanza = await linkCopia(A);
+  controlla("anche con la stanza il link usa solo caratteri sicuri", /#m=[A-Za-z0-9_-]+$/.test(linkStanza));
+  controlla("nel link della missione non c'è la pianta, solo il nome della stanza", linkStanza.length < 600);
+  await A.foto("condividi-stanza");
+  await A.tocca(CHIUDI);
+  await A.foto("scheda-con-pianta", 1800);
+  controlla("la scheda mostra la stanza accesa sulla pianta", (await A.testo(".pianta-mini")).includes(st2.nome));
+  await A.larghezza("scheda con la pianta");
+
+  await G.page.goto(linkStanza); // Giorgia non ha ancora le piante: vede comunque il nome della stanza
+  await G.page.waitForSelector('#strato[data-tipo="ricevuta"]', { timeout: 15000 });
+  controlla("senza piante sul telefono si legge comunque la stanza", (await G.testo("#strato")).includes(st2.nome + ", " + casa.nome));
+  await G.foto("stanza-senza-pianta", 600);
+  await G.tocca('[data-az="accetta"]');
+  await G.tocca('.voce[data-vista="mappa"]');
+  await pausa(1500);
+  controlla("senza piante non compare nessun disegno", (await G.page.$(".pianta-mini")) === null && (await G.testo(".fatti")).includes(st2.nome));
+  await G.page.goto(linkPiante);
+  await pausa(900);
+  dg = await G.dati();
+  controlla("Giorgia apre lo stesso link privato e ha le piante", dg.piante.length === pacchetto.piante.length);
+  await G.tocca('.voce[data-vista="mappa"]');
+  await G.page.waitForSelector(".pianta-mini", { visible: true, timeout: 15000 });
+  await G.foto("giorgia-scheda-con-pianta", 1800);
+  await G.tocca(".pianta-mini");
+  await G.page.waitForSelector('#strato[data-tipo="pianta"]', { timeout: 15000 });
+  controlla("toccando la miniatura si apre la pianta in grande con la stanza accesa", (await G.testo("#strato .titolo")).includes(st2.nome) && (await G.page.$$("#strato polygon.accesa")).length === 1);
+  await G.foto("pianta-in-grande", 600);
+  await G.larghezza("pianta in grande");
+  await G.tocca(CHIUDI);
+  await G.tocca('.voce[data-vista="noi"]');
+  controlla("\"Noi due\" elenca le piante salvate sul telefono", (await G.page.$$('[data-az="togli-pianta"]')).length === pacchetto.piante.length && (await G.testo("body")).includes(pianta.nome));
+  await G.page.$eval('[data-az="togli-pianta"]', (el) => el.scrollIntoView({ block: "center" }));
+  await G.foto("noi-due-piante", 500);
+  await G.larghezza("Noi due con le piante");
+  if (pacchetto.piante[1]) {
+    await G.page.$eval('[data-az="vedi-pianta"][data-pianta="' + pacchetto.piante[1].id + '"]', (el) => el.click());
+    await G.page.waitForSelector('#strato[data-tipo="pianta"]', { timeout: 15000 });
+    await G.foto("seconda-pianta", 600);
+    await G.larghezza("seconda pianta");
+    await G.tocca(CHIUDI);
+  }
+  await G.tocca('.voce[data-vista="mappa"]');
 
   // ===== 5. Copia di sicurezza e link incollato =====
   console.log("\n11. Link incollato a mano");

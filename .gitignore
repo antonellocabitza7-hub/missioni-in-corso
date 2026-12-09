@@ -4,3 +4,6 @@ node_modules/
 Thumbs.db
 prove/schermate-temp/
 prove/
+
+# dati privati di casa (piante, link privato): mai su GitHub
+privato/

@@ -2,8 +2,10 @@
 import { S, servizi, registra, $, esc, nome, avatar, sigillo, salvaDati, avviso, classificaOra, indirizzoApp, copiaTesto } from "./nucleo.js";
 import { icona } from "./icone.js";
 import { TIPI_INFO } from "./tema.js";
-import { altro, segnaCompiuta, riapri, unisci, luogoCorrente, scadenzaInParole } from "./logica.js";
+import { altro, segnaCompiuta, riapri, unisci, luogoCorrente, scadenzaInParole, nomeLuogo } from "./logica.js";
 import { creaLink, leggiLink } from "./codifica.js";
+import { leggiPacchetto, disegnaPianta, stanzaDi } from "./piante.js";
+import { caricaPacchetto } from "./archivio.js";
 import { motto, esultanza, punti as inPunti, messaggioNuova, messaggioCompiuta } from "./testi.js";
 import { coriandoli } from "./festa.js";
 import { immagineMissione } from "./immagine.js";
@@ -71,7 +73,7 @@ function cartellino(m, chiGuarda) {
     (m.obiettivi.length > 1 ? '<p class="passo">' + m.obiettivi.length + " obiettivi in sequenza</p>" : "") +
     rigaPremio(m, chiGuarda) +
     (l || sc
-      ? '<div class="fatti">' + (l ? '<span class="fatto">' + icona("segnaposto") + "<small>" + esc(l.nome || "Punto sulla mappa") + "</small></span>" : "") +
+      ? '<div class="fatti">' + (l ? '<span class="fatto">' + icona("segnaposto") + "<small>" + esc(nomeLuogo(l)) + "</small></span>" : "") +
         (sc ? '<span class="fatto">' + icona("scadenza") + "<small>" + esc(sc.testo) + "</small></span>" : "") + "</div>"
       : "") +
     "</div>"
@@ -265,7 +267,37 @@ function conflitto(m) {
 
 // ---------- lettura di un link (dall'indirizzo, da un messaggio incollato) ----------
 // Restituisce true se nel testo c'era un link di missione.
+// ---------- pianta in grande ----------
+function mostraPianta(pianta, stanzaId = "", titolo = "") {
+  const stanza = stanzaDi(pianta, stanzaId);
+  apri(
+    "pianta",
+    '<div class="foglio"><p class="eti-campo">' + esc(pianta.nome + (pianta.piano ? " · " + pianta.piano : "")) + "</p>" +
+    '<h2 class="titolo' + (stanza ? "" : " piccolo") + '">' + esc(stanza ? stanza.nome : "Le stanze") + "</h2>" +
+    (titolo ? '<p class="quieto pianta-per">' + icona("bersaglio") + "<span>" + esc(titolo) + "</span></p>" : "") +
+    '<div class="pianta grande">' + disegnaPianta(pianta, { scelta: stanzaId }) + "</div>" +
+    '<div class="azioni una"><button type="button" class="btn secondo largo" data-az="chiudi-strato">Chiudi</button></div></div>',
+    { dati: { libero: true } }
+  );
+}
+
+// Link privato con le piante di casa: si caricano su questo telefono e basta.
+function gestisciPiante(testo) {
+  let pacchetto;
+  try { pacchetto = leggiPacchetto(testo); } catch (e) { avviso(e.message, "errore"); return true; }
+  if (!pacchetto) return false;
+  S.dati = caricaPacchetto(S.dati, pacchetto);
+  salvaDati();
+  if (corrente) chiudi();
+  servizi.ridisegna();
+  const nomi = pacchetto.piante.map((p) => p.nome).join(", ");
+  avviso((nomi ? "Piante caricate: " + nomi + "." : "Luoghi di casa caricati.") + " Restano solo su questo telefono.");
+  if (!S.dati.configurato) benvenuto();
+  return true;
+}
+
 export function gestisciLink(testo) {
+  if (gestisciPiante(testo)) return true;
   let letto;
   try { letto = leggiLink(testo); } catch (e) { avviso(e.message, "errore"); return true; }
   if (!letto) return false;
@@ -389,6 +421,7 @@ $("#strato").addEventListener("input", (e) => {
 });
 
 Object.assign(servizi, {
+  mostraPianta,
   condividi, gestisciLink, benvenuto,
   fotoCambiata: () => { if (corrente?.tipo === "benvenuto") benvenuto(); },
   stratoAperto: () => !!corrente,

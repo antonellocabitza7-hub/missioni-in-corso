@@ -21,7 +21,12 @@ export function codifica(missione, nomi) {
     m.premio,
     m.scadenza,
     Math.round(m.creata / 1000),
-    m.obiettivi.map((o) => (o.luogo ? [o.testo, o.dettagli, o.luogo.nome, o.luogo.lat, o.luogo.lng] : [o.testo, o.dettagli])),
+    m.obiettivi.map((o) => {
+      if (!o.luogo) return [o.testo, o.dettagli];
+      const riga = [o.testo, o.dettagli, o.luogo.nome, o.luogo.lat, o.luogo.lng];
+      if (o.luogo.stanza) riga.push(o.luogo.stanza.p, o.luogo.stanza.s, o.luogo.stanza.n); // stanza dentro casa
+      return riga;
+    }),
     m.dolce ? 1 : 0,
     m.stato === "compiuta" ? 1 : 0,
     m.stato === "compiuta" ? Math.round(m.compiutaIl / 1000) : 0,
@@ -58,7 +63,7 @@ export function decodifica(testo) {
       scadenza,
       creata: Number(creata) * 1000,
       obiettivi: (Array.isArray(obiettivi) ? obiettivi : []).map((o) =>
-        Array.isArray(o) ? { testo: o[0], dettagli: o[1], luogo: o.length >= 5 ? { nome: o[2], lat: o[3], lng: o[4] } : null } : {}
+        Array.isArray(o) ? { testo: o[0], dettagli: o[1], luogo: o.length >= 5 ? { nome: o[2], lat: o[3], lng: o[4], stanza: o.length >= 8 ? { p: o[5], s: o[6], n: o[7] } : null } : null } : {}
       ),
       dolce: dolce === 1,
       libera: libera === 1,

@@ -2,9 +2,10 @@
 import { S, servizi, registra, $, esc, nome, avatar, sigillo, salvaDati, avviso, chiudiAvviso } from "./nucleo.js";
 import { icona } from "./icone.js";
 import { TIPI_INFO } from "./tema.js";
-import { TIPI, TIPI_DOLCI, MAX_OBIETTIVI, PUNTI_PER_SCELTA, LIMITI, altro, nuovoId, pulisciMissione, distanzaMetri, scadenzaInParole } from "./logica.js";
+import { TIPI, TIPI_DOLCI, MAX_OBIETTIVI, PUNTI_PER_SCELTA, LIMITI, altro, nuovoId, pulisciMissione, distanzaMetri, scadenzaInParole, nomeLuogo } from "./logica.js";
 import { IDEE_PRONTE, NOMI_PUNTI, punti as inPunti } from "./testi.js";
 import { cercaLuogo, nomeDelPunto } from "./luoghi.js";
+import { piantaDelLuogo, disegnaPianta } from "./piante.js";
 
 const obiettivoVuoto = () => ({ testo: "", dettagli: "", luogo: null });
 const bozzaVuota = () => ({
@@ -37,7 +38,7 @@ function aggiornaAnteprima() {
   const l = luogoInVista(), sc = scadenzaInParole(scadenza());
   const pezzi = [];
   if (premio) pezzi.push('<span class="oro">' + icona(B.premioModo === "busta" ? "busta" : "regalo") + esc(premio) + "</span>");
-  if (l) pezzi.push("<span>" + icona("segnaposto") + esc(l.nome || "Punto sulla mappa") + "</span>");
+  if (l) pezzi.push("<span>" + icona("segnaposto") + esc(nomeLuogo(l)) + "</span>");
   if (sc) pezzi.push("<span>" + icona("scadenza") + esc(sc.testo) + "</span>");
   $("#anteprima").innerHTML =
     sigillo(B.punti) +
@@ -66,6 +67,20 @@ function campo(etichetta, attributi, valore, massimo, segnaposto, area) {
   );
 }
 
+// Se per quel luogo c'è una pianta su questo telefono, si può scegliere la stanza toccandola.
+function bloccoStanze(o, i) {
+  const pianta = piantaDelLuogo(S.dati.piante, o.luogo);
+  if (!pianta) return "";
+  const scelta = o.luogo.stanza?.s || "";
+  return (
+    '<div class="stanze"><p class="eti-campo">In quale stanza? (facoltativo) <small>' + esc(pianta.nome + (pianta.piano ? " · " + pianta.piano : "")) + "</small></p>" +
+    '<div class="pianta scegli">' + disegnaPianta(pianta, { scelta, tocca: true, i }) + "</div>" +
+    '<div class="striscia corta">' +
+    pianta.stanze.map((s) => '<button type="button" data-az="stanza" data-i="' + i + '" data-s="' + s.id + '" aria-pressed="' + (s.id === scelta) + '">' + esc(s.nome) + "</button>").join("") +
+    "</div></div>"
+  );
+}
+
 function bloccoLuogo(o, i) {
   if (o.luogo) {
     let salva = "";
@@ -77,8 +92,8 @@ function bloccoLuogo(o, i) {
       salva = '<button type="button" class="testuale" data-az="salva-luogo" data-i="' + i + '">' + icona("puntina") + "Salva tra i miei luoghi</button>";
     }
     return (
-      '<div class="luogo-scelto">' + icona("segnaposto") + "<span>" + esc(o.luogo.nome || "Punto sulla mappa") + "</span>" +
-      '<button type="button" class="testuale" data-az="togli-luogo-ob" data-i="' + i + '">Togli</button></div>' + salva
+      '<div class="luogo-scelto">' + icona("segnaposto") + "<span>" + esc(nomeLuogo(o.luogo)) + "</span>" +
+      '<button type="button" class="testuale" data-az="togli-luogo-ob" data-i="' + i + '">Togli</button></div>' + salva + bloccoStanze(o, i)
     );
   }
   if (i !== B.attivo) {
@@ -339,6 +354,17 @@ registra({
     disegna();
   },
   risultato: (el) => { const r = ricerca.risultati[Number(el.dataset.n)]; if (r) luogoScelto(r); },
+  // tocco su una stanza della pianta (o sul suo nome): la sceglie, un secondo tocco la toglie
+  stanza: (el) => {
+    const o = B.obiettivi[Number(el.dataset.i)];
+    const pianta = o?.luogo && piantaDelLuogo(S.dati.piante, o.luogo);
+    const s = pianta?.stanze.find((x) => x.id === el.dataset.s);
+    if (!s) return;
+    if (o.luogo.stanza?.s === s.id) delete o.luogo.stanza;
+    else o.luogo.stanza = { p: pianta.id, s: s.id, n: s.nome };
+    disegna();
+    aggiornaAnteprima();
+  },
   "salva-luogo": (el) => { daSalvare = Number(el.dataset.i); disegna(); $("#nome-luogo")?.focus(); },
 });
 

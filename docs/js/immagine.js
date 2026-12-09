@@ -229,7 +229,7 @@ export async function immagineMissione(m, nomi, sfondo) {
   let yb = sy + sh - 70;
   const fatti = [];
   const luogo = m.obiettivi.find((o) => o.luogo)?.luogo;
-  if (luogo) fatti.push({ icona: "segnaposto", testo: luogo.nome });
+  if (luogo) fatti.push({ icona: "segnaposto", testo: (luogo.stanza ? luogo.stanza.n + ", " : "") + luogo.nome });
   const sc = scadenzaInParole(m.scadenza);
   if (sc) fatti.push({ icona: "scadenza", testo: sc.testo });
   ctx.font = '600 32px "Figtree", sans-serif';

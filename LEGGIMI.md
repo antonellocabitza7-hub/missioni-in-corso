@@ -39,6 +39,27 @@ In "Missioni" c'è la **Bacheca**: un elenco di missioni già decise, con cosa f
 - Per salvare un luogo tuo (Casa, il Market, la palestra): scegli il punto nel modulo e tocca "Salva tra i miei luoghi". Resta solo su quel telefono.
 - Il tasto **2D / 3D** sulla mappa passa dalla mappa piatta a quella in rilievo.
 
+### Le piante di casa: missioni dentro le stanze
+
+Per le missioni al chiuso ("stendi i panni in balcone", "sistema lo studio") l'app può mostrare la pianta con le stanze da toccare.
+
+- Le piante **non stanno nell'app pubblica**: arrivano sul telefono con un **link privato**, che si apre una volta sola. Da quel momento restano su quel telefono, in "Noi due" alla voce "Piante di casa".
+- Nel modulo "Nuova missione", scelto un luogo che ha la pianta (per esempio Casa o il B&B del Corso), compare "In quale stanza?": si tocca la stanza sul disegno, oppure il suo nome sotto. È facoltativo.
+- Nella scheda della missione si vede la stanza accesa su una piccola pianta; toccandola si apre in grande.
+- Dentro il link della missione viaggia solo il **nome** della stanza, non il disegno. Chi non ha le piante sul telefono legge comunque "Cucina, Casa".
+
+**Dove stanno le piante vere.** Nella cartella `privato` di questo progetto, nel file `casa.json`. Quella cartella è esclusa da GitHub (vedi `.gitignore`): non va mai online.
+
+**Preparare o rifare il link privato:**
+
+```powershell
+npm run piante
+```
+
+Il comando legge `privato/casa.json` e scrive `privato/link-privato.html`: aprila sul computer, c'è il pulsante "Manda su WhatsApp". Il link va mandato solo a voi due.
+
+**Cambiare una stanza** (un nome, un muro tolto): si modifica `privato/casa.json`, si rilancia `npm run piante` e si riapre il link nuovo sui due telefoni; le piante vecchie vengono sostituite. Il formato è spiegato dall'esempio inventato in `strumenti/esempio-piante.json`: ogni stanza ha un nome e i vertici del suo contorno; i "varchi" sono i tratti senza muro tra due stanze (ambiente unico), disegnati tratteggiati.
+
 ## Installarla sulla schermata Home
 
 **Android (Chrome)**
@@ -68,6 +89,8 @@ Le missioni stanno solo sul telefono. Se cambi telefono o svuoti i dati del brow
 - La mappa arriva da OpenFreeMap e la ricerca indirizzi da Nominatim (OpenStreetMap): a loro arriva solo la zona guardata o l'indirizzo cercato.
 - La posizione viene chiesta solo quando tocchi "Quanto dista?" o il mirino, e resta sul telefono.
 - Il codice dell'app è pubblico su GitHub. Dentro ci sono solo i due nomi di partenza e i luoghi pubblici del paese. Le missioni no.
+- Le piante di casa e il luogo "Casa" non sono nel codice pubblico: stanno nella cartella `privato` (esclusa da GitHub) e sui vostri telefoni. Una prova automatica controlla a ogni `npm test` che non finiscano per sbaglio nella cartella `docs`.
+- Il link privato delle piante contiene le piante: chi lo riceve le vede. Mandatelo solo tra voi due.
 
 ## Come aggiornare l'app
 
@@ -127,6 +150,8 @@ Altri comandi:
 | `docs/js/mappa.js`, `stile-mappa.js` | La mappa e il suo stile "Carta dell'isola" |
 | `docs/js/luoghi-perdas.js` | I luoghi pronti del paese |
 | `docs/js/bacheca.js` | Le missioni già pronte della bacheca |
+| `docs/js/piante.js` | Le regole delle piante di casa: disegno, scelta della stanza, link privato (senza nessuna pianta dentro) |
+| `privato/` | Le piante vere e il link privato. Mai su GitHub |
 | `docs/sw.js` | Fa funzionare l'app senza rete |
 | `test/` | Prove automatiche |
 | `strumenti/` | Server di prova, prova del giro, preparazione di icone e componenti |

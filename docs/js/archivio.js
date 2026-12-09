@@ -1,5 +1,6 @@
 // Memoria dell'app: tutto resta sul telefono (localStorage). Niente server.
 import { pulisciMissione, unisci, taglia, LIMITI } from "./logica.js";
+import { pulisciPiante, uniscePacchetto } from "./piante.js";
 
 const CHIAVE = "missioni-in-corso:v1";
 let memoriaDiRiserva = null; // usata se il telefono blocca la memoria (navigazione privata)
@@ -15,7 +16,8 @@ function vuoto() {
     tema: "auto",
     suono: true,
     treD: true, // mappa in rilievo
-    luoghi: [], // i miei luoghi salvati: { id, nome, lat, lng }
+    luoghi: [], // i miei luoghi salvati: { id, nome, lat, lng, icona }
+    piante: [], // piante di casa arrivate con il link privato (vedi piante.js)
     missioni: {},
   };
 }
@@ -25,7 +27,9 @@ function pulisciLuoghi(lista) {
   for (const l of Array.isArray(lista) ? lista : []) {
     const lat = Number(l?.lat), lng = Number(l?.lng), nome = taglia(l?.nome, 30);
     if (!nome || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) continue;
-    fatti.push({ id: /^[a-z0-9]{4,16}$/.test(String(l.id)) ? String(l.id) : "l" + fatti.length + Date.now().toString(36), nome, lat, lng });
+    const luogo = { id: /^[a-z0-9]{4,16}$/.test(String(l.id)) ? String(l.id) : "l" + fatti.length + Date.now().toString(36), nome, lat, lng };
+    if (/^[a-z0-9]{2,12}$/.test(String(l.icona ?? ""))) luogo.icona = String(l.icona);
+    fatti.push(luogo);
     if (fatti.length >= 24) break;
   }
   return fatti;
@@ -59,6 +63,7 @@ export function pulisciDati(d) {
     suono: d.suono !== false,
     treD: d.treD !== false,
     luoghi: pulisciLuoghi(d.luoghi),
+    piante: pulisciPiante(d.piante),
     missioni,
   };
 }
@@ -110,5 +115,12 @@ export function importa(dati, testo) {
   }
   const foto = { a: dati.foto.a || copia.foto.a, b: dati.foto.b || copia.foto.b };
   const luoghi = pulisciLuoghi([...dati.luoghi, ...copia.luoghi.filter((l) => !dati.luoghi.some((x) => x.nome === l.nome))]);
-  return { dati: { ...dati, missioni, foto, luoghi }, nuove, aggiornate };
+  const piante = pulisciPiante([...dati.piante, ...copia.piante.filter((p) => !dati.piante.some((x) => x.id === p.id))]);
+  return { dati: { ...dati, missioni, foto, luoghi, piante }, nuove, aggiornate };
+}
+
+// Carica piante e luoghi di casa arrivati con il link privato. Restano solo su questo telefono.
+export function caricaPacchetto(dati, pacchetto) {
+  const r = uniscePacchetto(dati.luoghi, dati.piante, pacchetto);
+  return { ...dati, luoghi: pulisciLuoghi(r.luoghi), piante: r.piante };
 }

@@ -29,7 +29,11 @@ function pulisciLuogo(l) {
   if (!l || typeof l !== "object") return null;
   const lat = Number(l.lat), lng = Number(l.lng);
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
-  return { nome: taglia(l.nome, LIMITI.luogo), lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5 };
+  const luogo = { nome: taglia(l.nome, LIMITI.luogo), lat: Math.round(lat * 1e5) / 1e5, lng: Math.round(lng * 1e5) / 1e5 };
+  // stanza dentro casa (facoltativa): p = codice della pianta, s = codice della stanza, n = nome della stanza
+  const st = l.stanza, codice = /^[a-z0-9]{1,12}$/;
+  if (st && codice.test(String(st.p)) && codice.test(String(st.s)) && taglia(st.n, 24)) luogo.stanza = { p: String(st.p), s: String(st.s), n: taglia(st.n, 24) };
+  return luogo;
 }
 
 function pulisciScadenza(s) {
@@ -154,6 +158,13 @@ export function elenchi(missioni, io) {
     assegnate: tutte.filter((m) => m.da === io && !m.libera).sort((x, y) => (x.stato === y.stato ? y.creata - x.creata : x.stato === "aperta" ? -1 : 1)),
     storico: tutte.filter((m) => m.stato === "compiuta").sort((x, y) => y.compiutaIl - x.compiutaIl),
   };
+}
+
+// Il luogo scritto in parole: "Cucina, Casa" se c'è la stanza, altrimenti solo il luogo.
+export function nomeLuogo(l) {
+  if (!l) return "";
+  const posto = l.nome || "Punto sulla mappa";
+  return l.stanza ? l.stanza.n + ", " + posto : posto;
 }
 
 export function luogoCorrente(m) {

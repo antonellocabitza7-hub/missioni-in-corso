@@ -48,7 +48,7 @@ try {
 }
 
 function leggiIndirizzo() {
-  if (!location.hash.includes("m=")) return false;
+  if (!/[#&][mp]=/.test(location.hash)) return false; // m = missione, p = piante di casa
   const trovato = servizi.gestisciLink(location.href);
   // tolto il link dall'indirizzo: ricaricando la pagina non si riapre la stessa missione
   history.replaceState(null, "", location.pathname + location.search);
